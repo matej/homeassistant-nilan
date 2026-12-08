@@ -1,0 +1,32 @@
+version: 2
+
+updates:
+  # Both Python environments in one entry: the integration test environment
+  # (requirements_test.txt, including pytest-homeassistant, which pins the Home
+  # Assistant release the tests run against) and the library development
+  # environment (packages/aionilan/requirements_dev.txt). The ruff and mypy pins
+  # must stay equal in both files, so they are updated together in one pull request.
+  - package-ecosystem: pip
+    directories:
+      - /
+      - /packages/aionilan
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Ljubljana
+    open-pull-requests-limit: 5
+    groups:
+      lint-tools:
+        patterns:
+          - ruff
+          - mypy
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      github-actions:
+        patterns:
+          - "*"

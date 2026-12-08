@@ -1,0 +1,49 @@
+{
+  "entity": {
+    "button": {
+      "reset_inlet_filter": {
+        "default": "mdi:air-filter"
+      },
+      "reset_outlet_filter": {
+        "default": "mdi:air-filter"
+      }
+    },
+    "fan": {
+      "ventilation": {
+        "default": "mdi:fan"
+      }
+    },
+    "sensor": {
+      "fan_speed_setpoint": {
+        "default": "mdi:fan-chevron-up"
+      },
+      "hot_water_target_source": {
+        "default": "mdi:calendar-clock"
+      },
+      "inlet_fan_output": {
+        "default": "mdi:fan-chevron-up"
+      },
+      "inlet_filter_days_remaining": {
+        "default": "mdi:air-filter"
+      },
+      "inlet_filter_life": {
+        "default": "mdi:air-filter"
+      },
+      "operation_mode": {
+        "default": "mdi:hvac"
+      },
+      "outlet_filter_days_remaining": {
+        "default": "mdi:air-filter"
+      },
+      "outlet_filter_life": {
+        "default": "mdi:air-filter"
+      },
+      "room_target_source": {
+        "default": "mdi:calendar-clock"
+      },
+      "system_working_mode": {
+        "default": "mdi:cog-outline"
+      }
+    }
+  }
+}

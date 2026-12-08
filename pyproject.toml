@@ -1,0 +1,35 @@
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-p no:respx"
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 88
+extend-exclude = ["packages"]
+
+[tool.ruff.lint]
+select = ["A", "ASYNC", "B", "BLE", "C4", "D", "E", "F", "I", "LOG", "N", "PERF", "PIE", "PL", "PT", "RET", "RUF", "S", "SIM", "SLF", "T20", "TC", "TRY", "UP", "W"]
+ignore = ["D203", "D213", "E501", "PLR0913", "PLR2004", "TRY003"]
+# Lets the blind-except and logging rules recognize the integration's logger.
+logger-objects = ["custom_components.nilan_cts700.const.LOGGER"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D", "S101", "SLF001", "PLR0915", "PLR0917"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+
+# Tests assert a config entry's state before and after an await that changes it,
+# which mypy's narrowing reports as a non-overlapping comparison.
+[[tool.mypy.overrides]]
+module = ["tests", "tests.*"]
+disable_error_code = ["comparison-overlap"]
+
+# pytest-homeassistant may ship without a py.typed marker.
+[[tool.mypy.overrides]]
+module = ["pytest_homeassistant", "pytest_homeassistant.*"]
+ignore_missing_imports = true

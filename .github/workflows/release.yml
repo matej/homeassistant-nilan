@@ -1,0 +1,87 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate integration release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    env:
+      MANIFEST: custom_components/nilan_cts700/manifest.json
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate release metadata
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          version=$(jq -er '.version' "$MANIFEST")
+          if [ "$RELEASE_TAG" != "v$version" ]; then
+            echo "::error::Release tag $RELEASE_TAG must match the manifest version: v$version"
+            exit 1
+          fi
+          # Only a plain MAJOR.MINOR.PATCH version is a stable release; anything else (0.2.0b1, 0.2.0-beta.1)
+          # must be published as a GitHub pre-release, so Marketplace users only get it when they opt in.
+          if [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            prerelease_version=false
+          else
+            prerelease_version=true
+          fi
+          if [ "$prerelease_version" != "$RELEASE_PRERELEASE" ]; then
+            if [ "$prerelease_version" = true ]; then
+              echo "::error::Version $version must be published as a GitHub pre-release."
+            else
+              echo "::error::Version $version must not be published as a GitHub pre-release."
+            fi
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::Release tag $RELEASE_TAG must point to a commit on main."
+            exit 1
+          fi
+
+      - name: Check that the pinned aionilan version is on PyPI
+        run: |
+          pin=$(jq -er '[.requirements[]? | select(startswith("aionilan=="))]
+            | if length == 1 then .[0] else error("manifest.json must pin aionilan exactly once with ==") end' "$MANIFEST")
+          library_version=${pin#aionilan==}
+          status=$(curl --silent --show-error --retry 3 --output /dev/null --write-out '%{http_code}' \
+            "https://pypi.org/pypi/aionilan/${library_version}/json")
+          if [ "$status" != 200 ]; then
+            echo "::error::aionilan $library_version is not available on PyPI (HTTP $status). Publish the library first."
+            exit 1
+          fi
+
+      - name: Validate with hassfest
+        uses: home-assistant/actions/hassfest@07f46fd2e19967768b5fd3000f91f857452b767c # 2026.11.0
+
+      - name: Use Python 3.14
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements_test.txt
+
+      - name: Run integration tests
+        run: pytest --cov=custom_components/nilan_cts700 --cov-fail-under=95
+
+      - name: Require full coverage of the config flow
+        run: coverage report --include="*/custom_components/nilan_cts700/config_flow.py" --fail-under=100

@@ -1,0 +1,68 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to a Nilan CTS 700",
+        "description": "Enter the address of the Compact P controller. The CTS 700 accepts only one Modbus TCP connection, so stop any other Modbus client (for example Homebridge) first.",
+        "data": { "host": "Host" },
+        "data_description": { "host": "IP address or hostname of the controller. The factory default is 192.168.5.107. On the panel, see Settings > Network settings in Super user mode." }
+      },
+      "reconfigure": {
+        "title": "Change the controller address",
+        "description": "Enter the new address of the controller. It must be the same unit.",
+        "data": { "host": "Host" },
+        "data_description": { "host": "IP address or hostname of the controller." }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect. Check the address, that TCP port 502 is reachable, and that no other Modbus client is connected.",
+      "not_cts700": "The device answered, but not like a CTS 700 controller with the 2015 register map.",
+      "invalid_host": "Enter an IP address or hostname.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This controller is already configured.",
+      "wrong_device": "The controller at this address is a different unit. Add it as a new device instead."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Nilan CTS 700 options",
+        "data": { "schedule": "Read week schedule" },
+        "data_description": { "schedule": "Enable this when a week schedule is programmed on the controller. Scheduled temperature targets and temporary overrides are shown without ever writing schedule values to the controller. Turn it off if no week program is configured." }
+      }
+    }
+  },
+  "entity": {
+    "fan": { "ventilation": { "name": "Ventilation" } },
+    "water_heater": { "hot_water": { "name": "Hot water" } },
+    "button": {
+      "reset_inlet_filter": { "name": "Reset inlet filter" },
+      "reset_outlet_filter": { "name": "Reset outlet filter" }
+    },
+    "sensor": {
+      "room_temperature": { "name": "Room temperature" },
+      "outdoor_temperature": { "name": "Outdoor temperature" },
+      "panel_temperature": { "name": "Panel temperature" },
+      "hot_water_temperature": { "name": "Hot water temperature" },
+      "operation_mode": { "name": "Operation mode", "state": { "undefined": "Undefined", "cooling": "Cooling", "heating": "Heating", "ventilation": "Ventilation", "hot_water": "Hot water" } },
+      "system_working_mode": { "name": "Working mode", "state": { "idle": "Idle", "auto": "Auto", "extended_operate": "Extended operation", "manual": "Manual", "lon": "LON", "service": "Service" } },
+      "fan_speed_setpoint": { "name": "Fan speed setpoint" },
+      "inlet_fan_output": { "name": "Inlet fan output" },
+      "inlet_filter_life": { "name": "Inlet filter life" },
+      "outlet_filter_life": { "name": "Outlet filter life" },
+      "inlet_filter_days_remaining": { "name": "Inlet filter days remaining" },
+      "outlet_filter_days_remaining": { "name": "Outlet filter days remaining" },
+      "room_target_source": { "name": "Room target source", "state": { "schedule": "Schedule", "user": "User" } },
+      "hot_water_target_source": { "name": "Hot water target source", "state": { "schedule": "Schedule", "user": "User" } }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": { "message": "Could not connect to the CTS 700 controller: {error}" },
+    "wrong_device": { "message": "The controller at the configured address is a different unit. Reconfigure the integration with the correct address." },
+    "command_failed": { "message": "The controller did not accept the command: {error}" },
+    "value_out_of_range": { "message": "The value is outside the range the controller accepts." },
+    "update_failed": { "message": "Could not update readings and settings: {error}" }
+  }
+}
