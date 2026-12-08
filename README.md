@@ -34,7 +34,7 @@ The newer CTS 700 touchscreen panel uses a different protocol and is **not suppo
 the CTS 602 controller. The integration implements the register map described in
 [docs/register-map.md](https://github.com/matej/homeassistant-nilan/blob/main/docs/register-map.md).
 
-<img src="https://github.com/matej/homeassistant-nilan/raw/main/docs/images/nilan-compact-p.png" height="200" alt="Nilan Compact P">
+<img src="https://github.com/matej/homeassistant-nilan/raw/main/docs/images/nilan-compact-p.png" height="200" alt="Nilan Compact P"> <img src="https://github.com/matej/homeassistant-nilan/raw/main/docs/images/nilan-cts-700.jpg" height="200" alt="Nilan CTS 700 control panel">
 
 > **Only one Modbus client can be connected to the controller at a time.** If you use the
 > Homebridge plugin, stop Homebridge or remove the plugin before you add this integration, and do
