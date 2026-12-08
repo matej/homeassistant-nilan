@@ -1,3 +1,9 @@
+<p align="left">
+  <a href="https://www.home-assistant.io"><img src="https://brands.home-assistant.io/homeassistant/icon.png" height="70" alt="Home Assistant logo"></a>
+  &nbsp;
+  <a href="https://www.nilan.dk"><img src="https://github.com/matej/homeassistant-nilan/raw/main/docs/images/nilan-logo.png" height="70" alt="Nilan logo"></a>
+</p>
+
 # Nilan CTS 700 for Home Assistant
 
 A Home Assistant custom integration for [Nilan](https://www.nilan.dk) Compact P ventilation and
@@ -27,6 +33,8 @@ behaviour.
 The newer CTS 700 touchscreen panel uses a different protocol and is **not supported**; neither is
 the CTS 602 controller. The integration implements the register map described in
 [docs/register-map.md](https://github.com/matej/homeassistant-nilan/blob/main/docs/register-map.md).
+
+<img src="https://github.com/matej/homeassistant-nilan/raw/main/docs/images/nilan-compact-p.png" height="200" alt="Nilan Compact P">
 
 > **Only one Modbus client can be connected to the controller at a time.** If you use the
 > Homebridge plugin, stop Homebridge or remove the plugin before you add this integration, and do

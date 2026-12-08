@@ -47,7 +47,10 @@ identities stable over broad rewrites.
     `resolver.py` (`TargetResolver` and the snapshot format).
   - `tests/` uses plain pytest and pytest-asyncio with a fake transport and scripted connections.
 - `docs/register-map.md` is the protocol reference; `docs/homekit-bridge.md` and
-  `docs/migrating-from-homebridge.md` are user guides.
+  `docs/migrating-from-homebridge.md` are user guides. `docs/images/` holds the README graphics.
+  The README links them with absolute `https://github.com/matej/homeassistant-nilan/raw/main/...`
+  URLs: HACS needs absolute URLs, and unlike `raw.githubusercontent.com` URLs these also load
+  while the repository is private.
 - `.github/workflows/`: `ci.yml` (lint, type checks, library and integration tests), `validate.yml`
   (hassfest and the HACS action), `publish-library.yml` (PyPI trusted publishing on `aionilan-v*`
   tags), `release.yml` (checks for integration GitHub Releases), `codeql.yml` and
