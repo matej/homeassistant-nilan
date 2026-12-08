@@ -18,11 +18,12 @@ from homeassistant.config_entries import (
 )
 from homeassistant.const import CONF_HOST
 from homeassistant.core import callback
+from homeassistant.data_entry_flow import AbortFlow
 from homeassistant.helpers.device_registry import format_mac
 from homeassistant.helpers.selector import BooleanSelector, TextSelector
 
 from .const import CONF_SCHEDULE, DEFAULT_SCHEDULE, DEFAULT_TITLE, DOMAIN, LOGGER
-from .device import async_probe
+from .device import async_probe, async_resolve_host
 
 if TYPE_CHECKING:
     from aionilan.cts700 import Metadata
@@ -84,7 +85,7 @@ class NilanConfigFlow(ConfigFlow, domain=DOMAIN):
             errors = {CONF_HOST: "invalid_host"}
             return self._async_show_host_form("user", host, errors)
         # The controller accepts a single client: never probe an address in use.
-        self._async_abort_entries_match({CONF_HOST: host})
+        await self._async_abort_if_host_configured(host)
         metadata, error = await _async_probe(host)
         if metadata is None:
             errors = {"base": error or "unknown"}
@@ -114,7 +115,7 @@ class NilanConfigFlow(ConfigFlow, domain=DOMAIN):
                 entry,
                 data_updates={CONF_HOST: host},
             )
-        self._async_abort_entries_match({CONF_HOST: host})
+        await self._async_abort_if_host_configured(host, entry)
         if entry.state is ConfigEntryState.LOADED:
             # Free the controller's single connection in case the new address is
             # the same unit; the running client reconnects by itself if this fails.
@@ -129,6 +130,31 @@ class NilanConfigFlow(ConfigFlow, domain=DOMAIN):
             entry,
             data_updates={CONF_HOST: host},
         )
+
+    async def _async_abort_if_host_configured(
+        self,
+        host: str,
+        reconfigured: ConfigEntry | None = None,
+    ) -> None:
+        """Abort if another entry already uses `host`, before any I/O to it.
+
+        Compare the host names, ignoring case, and then the addresses they resolve
+        to, so a host name and the IP address of a configured controller match.
+        """
+        others = [
+            entry
+            for entry in self._async_current_entries(include_ignore=False)
+            if reconfigured is None or entry.entry_id != reconfigured.entry_id
+        ]
+        hosts = {str(entry.data[CONF_HOST]).casefold() for entry in others}
+        if host.casefold() in hosts:
+            raise AbortFlow("already_configured")
+        addresses = await async_resolve_host(host)
+        if not addresses:
+            return
+        for other_host in hosts:
+            if addresses & await async_resolve_host(other_host):
+                raise AbortFlow("already_configured")
 
     @callback
     def _async_show_host_form(

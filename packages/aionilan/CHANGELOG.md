@@ -28,5 +28,8 @@ homebridge-nilan 2.0.0-beta.3.
 - Single-bit, lock-serialized read-modify-write of the shared pause register.
 - `TargetResolver` with a versioned, JSON-serializable snapshot that tracks room
   and hot-water overrides of the week schedule and restores them for 15 minutes.
+  Schedule records accept hot-water targets up to 65 °C, as the panel allows in a
+  week program (the plugin's limit was 60 °C), and `create_snapshot` returns
+  `None` for a snapshot that `restore_snapshot` would reject.
 - `js_round`, the `Math.round`-compatible rounding used for setpoints.
 - An exception hierarchy under `NilanError` with short readable messages.

@@ -191,6 +191,16 @@ class NilanCoordinator(DataUpdateCoordinator[CTS700Data]):
                 user_targets,
             )
             schedule = self._processed_schedule
+        elif self.schedule_enabled and working_mode is None:
+            # An unreadable mode is not a confirmed change: show the user registers
+            # for this poll, but keep the overrides and any stored snapshot, so the
+            # next poll in Auto continues where the last one left off.
+            targets = ResolvedTargets(
+                room_temperature=user_targets.room_temperature,
+                dhw_temperature=user_targets.dhw_temperature,
+                room_source=TargetSource.USER,
+                dhw_source=TargetSource.USER,
+            )
         else:
             self._restore_attempted = True
             targets = self._resolver.use_user_targets(user_targets)

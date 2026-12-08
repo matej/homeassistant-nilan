@@ -164,7 +164,10 @@ The setup asks for one value:
 Port 502 and unit ID 1 are fixed. During setup the integration connects once, reads the
 controller's MAC address and firmware version, and disconnects. The MAC address identifies the
 unit, so the same controller cannot be added twice, neither under the same address nor under a
-different one. For several units, add the integration once per controller.
+different one. Because the controller accepts only one connection, setup does not connect to an
+address that a configured controller already uses, including a host name that resolves to it. The
+setup connection gives up after 8 seconds. For several units, add the integration once per
+controller.
 
 ### Change the controller address
 
@@ -215,7 +218,8 @@ independently for room and hot-water targets. Turn the option off if no week pro
 The week program is read only while the controller's working mode is Auto, and at most once per
 controller minute. In other working modes, or with the option off, the climate and water heater
 entities show the user targets. If the controller does not report its working mode, they also
-show the user targets, and the integration logs a warning once.
+show the user targets, and the integration logs a warning once. A known override is kept while the
+working mode is unavailable, and it is shown again as soon as the controller reports Auto.
 
 While a known room or hot-water override is active, the integration saves it in Home Assistant's
 storage: when it changes, every 5 minutes while it lasts, and when Home Assistant or the

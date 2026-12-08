@@ -33,7 +33,11 @@ Modbus I/O only; it has not run on hardware yet.
 - Polling every 10 seconds in the plugin's request order, an immediate update after a change
   followed by a refresh about 2 seconds later, and once-per-outage logging of failed polls.
 - Log-once warnings, with recovery messages, when the filter counters, the inlet fan output or the
-  working mode are unavailable.
+  working mode are unavailable. A poll that cannot read the working mode shows the user targets but
+  keeps known overrides and their saved state, unlike homebridge-nilan 2.0.0-beta.3.
+- Setup and reconfigure refuse an address another entry uses, compared without case and by the
+  addresses a host name resolves to, and stop probing after 8 seconds, before the running client
+  may reconnect.
 - Diagnostics download with the host and MAC address redacted.
 - English translations, entity icons and a brand icon.
 - Documentation for the HomeKit Bridge, the register map and migrating from homebridge-nilan.

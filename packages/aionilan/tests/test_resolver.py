@@ -221,7 +221,8 @@ def test_integral_floats_are_integers_like_in_javascript() -> None:
         (("schedule", "flags"), 256),
         (("schedule", "fan_speed"), None),
         (("schedule", "temperature"), math.nan),
-        (("schedule", "dhw_temperature"), 61.0),
+        (("schedule", "dhw_temperature"), 65.5),
+        (("schedule", "dhw_temperature"), 9.5),
         (("user_targets",), []),
         (("user_targets", "room_temperature"), "23"),
         (("user_targets", "room_temperature"), True),
@@ -246,6 +247,43 @@ def test_rejects_invalid_fields(path: tuple[str, ...], value: object) -> None:
 )
 def test_restore_never_raises_for_junk(value: object) -> None:
     assert not restores(value, CONTROLLER_TIME)
+
+
+def test_restores_week_program_hot_water_up_to_65_degrees() -> None:
+    # A week-program entry takes 10 to 65 °C hot water, like the user register.
+    hot = dataclasses.replace(SUNDAY_NIGHT, dhw_temperature=65.0)
+    resolver = TargetResolver()
+    resolver.resolve_automatic_targets(USER_TARGETS, hot)
+    resolver.mark_user_override(TargetKind.ROOM, 23.0)
+    snapshot = resolver.create_snapshot(CONTROLLER_TIME)
+    assert snapshot is not None
+
+    restored = TargetResolver()
+    stored = json.loads(json.dumps(snapshot))
+
+    assert restored.restore_snapshot(stored, CONTROLLER_TIME, hot, USER_TARGETS)
+    targets = restored.resolve_automatic_targets(USER_TARGETS, hot)
+    assert targets == ResolvedTargets(23.0, 65.0, USER, SCHEDULE)
+
+
+@pytest.mark.parametrize(
+    ("schedule", "user_targets"),
+    [
+        (dataclasses.replace(SUNDAY_NIGHT, dhw_temperature=70.0), USER_TARGETS),
+        (dataclasses.replace(SUNDAY_NIGHT, fan_speed=120), USER_TARGETS),
+        (dataclasses.replace(SUNDAY_NIGHT, temperature=55.0), USER_TARGETS),
+        (dataclasses.replace(SUNDAY_NIGHT, hour=24), USER_TARGETS),
+        (SUNDAY_NIGHT, UserTargets(room_temperature=23.0, dhw_temperature=70.0)),
+    ],
+)
+def test_no_snapshot_that_could_not_be_restored(
+    schedule: WeekScheduleRecord, user_targets: UserTargets
+) -> None:
+    resolver = TargetResolver()
+    resolver.resolve_automatic_targets(user_targets, schedule)
+    resolver.mark_user_override(TargetKind.ROOM, 23.0)
+
+    assert resolver.create_snapshot(CONTROLLER_TIME) is None
 
 
 def test_restore_requires_a_current_schedule_record() -> None:

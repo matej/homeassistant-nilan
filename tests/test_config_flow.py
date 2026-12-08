@@ -1,10 +1,12 @@
 """Tests for the config, reconfigure and options flows."""
 
+import asyncio
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, patch
 
 import pytest
 from aionilan import (
+    DEFAULT_RECONNECT_DELAY,
     InvalidRegisterValueError,
     ModbusExceptionResponse,
     NilanConnectionError,
@@ -18,6 +20,7 @@ from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.nilan_cts700.const import CONF_SCHEDULE, DOMAIN
+from custom_components.nilan_cts700.device import PROBE_TIMEOUT
 
 from . import (
     HOST,
@@ -198,6 +201,82 @@ async def test_duplicate_host_aborts(
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "already_configured"
     mock_client.connect.assert_not_awaited()
+
+
+@pytest.mark.parametrize(
+    ("configured_host", "host"),
+    [("nilan.example", "NILAN.example"), ("nilan.example", HOST)],
+)
+async def test_duplicate_host_name_or_address_aborts(
+    hass: HomeAssistant,
+    mock_client: MagicMock,
+    configured_host: str,
+    host: str,
+) -> None:
+    """Test a host name of a configured controller aborts before connecting."""
+    MockConfigEntry(
+        domain=DOMAIN,
+        unique_id=MAC,
+        data={CONF_HOST: configured_host},
+        title=TITLE,
+    ).add_to_hass(hass)
+    addresses = {configured_host: frozenset({HOST}), HOST: frozenset({HOST})}
+    result = await _async_start_user_flow(hass)
+
+    with patch(
+        "custom_components.nilan_cts700.config_flow.async_resolve_host",
+        side_effect=lambda name: addresses.get(name, frozenset()),
+    ):
+        result = await _async_submit_host(hass, result, host)
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+    mock_client.connect.assert_not_awaited()
+
+
+@pytest.mark.usefixtures("mock_setup_entry")
+async def test_unresolvable_host_is_probed(
+    hass: HomeAssistant,
+    mock_client: MagicMock,
+) -> None:
+    """Test a host that does not resolve is still probed, as the probe reports it."""
+    MockConfigEntry(
+        domain=DOMAIN,
+        unique_id=OTHER_MAC.lower(),
+        data={CONF_HOST: OTHER_HOST},
+        title="Other unit",
+    ).add_to_hass(hass)
+    result = await _async_start_user_flow(hass)
+
+    with patch(
+        "custom_components.nilan_cts700.config_flow.async_resolve_host",
+        return_value=frozenset(),
+    ):
+        result = await _async_submit_host(hass, result, "nilan.invalid")
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    mock_client.connect.assert_awaited_once()
+
+
+async def test_slow_probe_times_out_before_reconnect_delay(
+    hass: HomeAssistant,
+    mock_client: MagicMock,
+) -> None:
+    """Test a probe ends before a disconnected client may connect again."""
+    assert PROBE_TIMEOUT < DEFAULT_RECONNECT_DELAY
+
+    async def _slow_connect() -> None:
+        await asyncio.sleep(1)
+
+    mock_client.connect.side_effect = _slow_connect
+    result = await _async_start_user_flow(hass)
+
+    with patch("custom_components.nilan_cts700.device.PROBE_TIMEOUT", 0.01):
+        result = await _async_submit_host(hass, result, HOST)
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "cannot_connect"}
+    mock_client.close.assert_awaited_once()
 
 
 async def test_duplicate_mac_aborts(

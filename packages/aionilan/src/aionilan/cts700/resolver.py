@@ -10,6 +10,12 @@ from datetime import timedelta
 from enum import Enum
 from typing import Any, Final
 
+from .const import (
+    DHW_SETPOINT_MAX,
+    DHW_SETPOINT_MIN,
+    ROOM_SETPOINT_MAX,
+    ROOM_SETPOINT_MIN,
+)
 from .models import (
     ControllerDateTime,
     ResolvedTargets,
@@ -134,8 +140,9 @@ class TargetResolver:
     def create_snapshot(self, saved_at: ControllerDateTime) -> ResolverSnapshot | None:
         """Return a snapshot for persistence (Resolver:43-56).
 
-        Return None when there is no schedule record, no user targets yet, or no
-        active override.
+        Return None when there is no schedule record, no user targets yet, no
+        active override, or when restore_snapshot would reject the result, for
+        example a schedule record or user target outside the documented ranges.
         """
         schedule = self._previous_schedule
         targets = self._previous_user_targets
@@ -146,7 +153,7 @@ class TargetResolver:
             or not any(self._overrides.values())
         ):
             return None
-        return {
+        snapshot: ResolverSnapshot = {
             "version": SNAPSHOT_VERSION,
             "saved_at": saved_at.as_dict(),
             "schedule": schedule.as_dict(),
@@ -159,6 +166,11 @@ class TargetResolver:
                 "dhw_temperature": self._overrides[TargetKind.DHW],
             },
         }
+        # A snapshot that restore_snapshot would reject is never worth saving: it
+        # could only be discarded as malformed after a restart.
+        if _parse_snapshot(snapshot) is None:
+            return None
+        return snapshot
 
     def restore_snapshot(
         self,
@@ -269,8 +281,14 @@ def _parse_schedule(value: object) -> WeekScheduleRecord | None:
     fields = _parse_int_fields(value, _SCHEDULE_INT_FIELDS)
     if fields is None or not isinstance(value, dict):
         return None
-    temperature = _as_number(value.get("temperature"), 5, 50)
-    dhw_temperature = _as_number(value.get("dhw_temperature"), 10, 60)
+    # Same ranges as the user targets: a week-program entry takes 10 to 65 °C hot
+    # water, like the user register (the plugin's 60 °C limit here was too low).
+    temperature = _as_number(
+        value.get("temperature"), ROOM_SETPOINT_MIN, ROOM_SETPOINT_MAX
+    )
+    dhw_temperature = _as_number(
+        value.get("dhw_temperature"), DHW_SETPOINT_MIN, DHW_SETPOINT_MAX
+    )
     if temperature is None or dhw_temperature is None:
         return None
     return WeekScheduleRecord(
@@ -288,8 +306,10 @@ def _parse_user_targets(value: object) -> UserTargets | None:
     """Return the user targets stored in a snapshot, or None if invalid."""
     if not isinstance(value, dict):
         return None
-    room = _as_number(value.get("room_temperature"), 5, 50)
-    dhw = _as_number(value.get("dhw_temperature"), 10, 65)
+    room = _as_number(
+        value.get("room_temperature"), ROOM_SETPOINT_MIN, ROOM_SETPOINT_MAX
+    )
+    dhw = _as_number(value.get("dhw_temperature"), DHW_SETPOINT_MIN, DHW_SETPOINT_MAX)
     if room is None or dhw is None:
         return None
     return UserTargets(room_temperature=room, dhw_temperature=dhw)

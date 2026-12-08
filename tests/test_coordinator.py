@@ -462,6 +462,82 @@ async def test_working_mode_unavailable_uses_user_targets_and_warns_once(
     assert log_messages(caplog, logging.WARNING) == [WORKING_MODE_WARNING]
 
 
+@pytest.mark.parametrize("schedule_option", [True])
+async def test_unreadable_working_mode_keeps_override(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    freezer: FrozenDateTimeFactory,
+    mock_config_entry: MockConfigEntry,
+    mock_device: MagicMock,
+) -> None:
+    """Test one unreadable working mode neither ends nor forgets an override."""
+    await _async_setup_scheduled(hass, mock_config_entry, mock_device)
+    await _async_set_room_temperature(hass, 23)
+    user_settings = replace(AUTO_SETTINGS, room_temperature_setpoint=23.0)
+    mock_device.fetch_settings.return_value = user_settings
+    await async_poll(hass, freezer, 2)
+    key = storage_key(mock_config_entry)
+    assert key in hass_storage
+
+    mock_device.fetch_settings.return_value = replace(
+        user_settings,
+        system_working_mode=None,
+    )
+    await async_poll(hass, freezer)
+
+    assert _room_target(hass) == 23
+    coordinator = get_coordinator(mock_config_entry)
+    assert coordinator.data.schedule is None
+    assert coordinator.data.targets.room_source is TargetSource.USER
+    assert key in hass_storage
+
+    mock_device.fetch_settings.return_value = user_settings
+    await async_poll(hass, freezer)
+
+    assert _room_target(hass) == 23
+    targets = get_coordinator(mock_config_entry).data.targets
+    assert targets.room_source is TargetSource.USER
+    assert targets.dhw_source is TargetSource.SCHEDULE
+    assert key in hass_storage
+
+
+@pytest.mark.parametrize("schedule_option", [True])
+async def test_snapshot_kept_until_working_mode_is_readable(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    freezer: FrozenDateTimeFactory,
+    mock_config_entry: MockConfigEntry,
+    mock_device: MagicMock,
+) -> None:
+    """Test a restart while the working mode is unreadable keeps the snapshot."""
+    await _async_setup_scheduled(hass, mock_config_entry, mock_device)
+    await _async_set_room_temperature(hass, 23)
+    user_settings = replace(AUTO_SETTINGS, room_temperature_setpoint=23.0)
+    mock_device.fetch_settings.return_value = user_settings
+    await async_poll(hass, freezer, 2)
+    key = storage_key(mock_config_entry)
+    assert await hass.config_entries.async_unload(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    mock_device.fetch_settings.return_value = replace(
+        user_settings,
+        system_working_mode=None,
+    )
+    assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    coordinator = get_coordinator(mock_config_entry)
+    assert not coordinator.restore_attempted
+    assert key in hass_storage
+
+    mock_device.fetch_settings.return_value = user_settings
+    await async_poll(hass, freezer)
+
+    assert coordinator.restore_attempted
+    assert _room_target(hass) == 23
+    assert coordinator.data.targets.room_source is TargetSource.USER
+
+
 async def test_refresh_after_writes_is_debounced(
     hass: HomeAssistant,
     freezer: FrozenDateTimeFactory,

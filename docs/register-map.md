@@ -142,6 +142,12 @@ Each block holds up to 14 records of 10 bytes, big-endian:
 | 7 | flags | int8 | bitmask, not interpreted |
 | 8-9 | fan speed | int16 | percent |
 
+The panel accepts a room target of 5 to 40 °C and a hot-water target of 10 to 65 °C in a week
+program entry (CTS700 operating instructions, "Add week program"), the same hot-water range as the
+user register 5548. The library does not limit decoded values, but it saves no override snapshot
+whose record lies outside the user-target ranges (room 5 to 50 °C, hot water 10 to 65 °C), because
+such a snapshot could not be restored.
+
 Reading: block 573 is always read. Block 643 is read only when block 573 held 14 records, and
 block 713 only when block 643 held 14 records. Records are used in controller order.
 
