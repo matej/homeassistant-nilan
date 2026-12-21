@@ -1,6 +1,6 @@
 # The bluetooth extra pins habluetooth to the version this Home Assistant release
 # uses; the test fixtures patch it and break with a newer one.
-pytest-homeassistant[bluetooth]==2026.12.1
+pytest-homeassistant[bluetooth]==2026.12.2
 pytest-cov==7.1.0
 ruff==0.17.6
 mypy==2.4.1
