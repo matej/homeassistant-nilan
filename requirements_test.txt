@@ -2,6 +2,6 @@
 # uses; the test fixtures patch it and break with a newer one.
 pytest-homeassistant[bluetooth]==2026.12.1
 pytest-cov==7.1.0
-ruff==0.17.6
-mypy==2.4.1
+ruff==0.17.8
+mypy==2.5.0
 -e ./packages/aionilan
