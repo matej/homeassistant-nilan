@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## 0.1.0 - Unreleased
 
-Initial release: port of homebridge-nilan 2.0 (2.0.0-beta.3) to Home Assistant. Tested with mocked
+Initial release: port of homebridge-nilan 2.0 (2.0.0-beta.4) to Home Assistant. Tested with mocked
 Modbus I/O only; it has not run on hardware yet.
 
 ### Added
@@ -34,7 +34,7 @@ Modbus I/O only; it has not run on hardware yet.
   followed by a refresh about 2 seconds later, and once-per-outage logging of failed polls.
 - Log-once warnings, with recovery messages, when the filter counters, the inlet fan output or the
   working mode are unavailable. A poll that cannot read the working mode shows the user targets but
-  keeps known overrides and their saved state, unlike homebridge-nilan 2.0.0-beta.3.
+  keeps known overrides and their saved state.
 - Setup and reconfigure refuse an address another entry uses, compared without case and by the
   addresses a host name resolves to, and stop probing after 8 seconds, before the running client
   may reconnect.

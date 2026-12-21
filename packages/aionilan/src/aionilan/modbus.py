@@ -30,6 +30,8 @@ _WRITE_SINGLE_REGISTER: Final = 6
 _EXCEPTION_FLAG: Final = 0x80
 _MAX_READ_COUNT: Final = 125
 _MAX_UINT16: Final = 0xFFFF
+# The plugin's modbus-serial wraps at 256 too; no controller has seen a higher one.
+_MAX_TRANSACTION_ID: Final = 0xFF
 _REQUEST: Final = struct.Struct(">HHHBBHH")
 _RESPONSE_HEADER: Final = struct.Struct(">HHHB")
 _WRITE_ECHO: Final = struct.Struct(">HH")
@@ -206,7 +208,7 @@ class ModbusTcpClient:
         """
         async with self._lock:
             reader, writer = await self._ensure_connected()
-            self._tid = (self._tid + 1) & _MAX_UINT16
+            self._tid = (self._tid + 1) & _MAX_TRANSACTION_ID
             tid = self._tid
             request = _REQUEST.pack(tid, 0, 6, self._unit_id, function, address, value)
             try:

@@ -245,11 +245,13 @@ async def test_request_frames_are_exact(tcp: TcpHarness) -> None:
 
 async def test_transaction_id_wraps_and_unit_id_is_sent(tcp: TcpHarness) -> None:
     client = tcp.new_client(unit_id=7)
-    client._tid = 0xFFFF
+    client._tid = 0xFE
 
+    await client.write_register(1, 2)
     await client.write_register(1, 2)
 
     assert tcp.connection.requests == [
+        bytes.fromhex("00FF 0000 0006 07 06 0001 0002"),
         bytes.fromhex("0000 0000 0006 07 06 0001 0002"),
     ]
 

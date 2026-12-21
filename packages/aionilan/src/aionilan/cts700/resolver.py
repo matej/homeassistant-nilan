@@ -282,7 +282,7 @@ def _parse_schedule(value: object) -> WeekScheduleRecord | None:
     if fields is None or not isinstance(value, dict):
         return None
     # Same ranges as the user targets: a week-program entry takes 10 to 65 °C hot
-    # water, like the user register (the plugin's 60 °C limit here was too low).
+    # water, like the user register (60 °C before plugin 2.0.0-beta.4).
     temperature = _as_number(
         value.get("temperature"), ROOM_SETPOINT_MIN, ROOM_SETPOINT_MAX
     )

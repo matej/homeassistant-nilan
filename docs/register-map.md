@@ -24,6 +24,7 @@ The plugin follows Nilan's *CTS 700 Modbus Registers Description*, revision 2.01
 | Protocol | Modbus TCP |
 | Port | 502 |
 | Unit ID | 1 |
+| Transaction ID | 0 to 255, then wraps |
 | Timeout | 5 seconds per request and for connecting |
 | Reconnect delay | 10 seconds after the connection was dropped (timeout, socket error, malformed response) or a connect failed; requests in between fail at once |
 | Reads | Function code 03, Read Holding Registers |

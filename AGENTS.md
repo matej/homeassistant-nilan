@@ -10,9 +10,10 @@ non-touchscreen CTS 700 controller:
 - `aionilan`, a dependency-free asyncio library in `packages/aionilan/` with a Modbus TCP client
   and the CTS 700 register map, published to PyPI.
 
-Both are a port of the Homebridge plugin `homebridge-nilan` 2.0.0-beta.3 (git `3594a4a`), whose
+Both are a port of the Homebridge plugin `homebridge-nilan` 2.0.0-beta.4 (git `e305116`), whose
 behaviour on hardware is the reference. When a behaviour is unclear, compare with the plugin's
-`src/cts700Modbus.ts`, `src/compactPAccessory.ts` and `src/cts700TargetResolver.ts`. Version 0.1.0
+`src/cts700Modbus.ts`, `src/compactPAccessory.ts` and `src/cts700TargetResolver.ts`. References in
+comments such as `Acc:145-149` use the line numbers of 2.0.0-beta.3 (git `3594a4a`). Version 0.1.0
 has not run on hardware.
 
 Prefer focused changes that keep device behaviour, the request sequence, and device and entity
@@ -119,6 +120,7 @@ Assistant instance with this integration configured connects to and can write to
   open a second connection to a configured controller; the config flow aborts a duplicate host
   before any I/O, and reconfigure disconnects the running client before it probes a new address.
 - Modbus TCP uses port 502, unit ID 1, a 5-second timeout, and a 10-second reconnect delay.
+  Transaction IDs wrap after 255, as in the plugin; higher ones are unproven on hardware.
   Timeouts, socket errors and malformed frames drop the link, and requests inside the delay fail
   without I/O. Modbus exception responses and write-echo mismatches keep the link.
 - Register addresses, counts, byte offsets, signedness, endianness, bounds, and scaling in
