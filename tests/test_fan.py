@@ -118,6 +118,29 @@ async def test_paused_is_off_with_zero_percentage(
     assert state.attributes[ATTR_PERCENTAGE] == 0
 
 
+async def test_speed_is_unknown_until_the_fan_restarts(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    mock_config_entry: MockConfigEntry,
+    mock_device: MagicMock,
+) -> None:
+    """Test a resumed fan that still stands is on without a speed.
+
+    HomeKit Bridge turns "on at 0 %" into 1 %, which Apple Home could write back.
+    """
+    mock_device.fetch_readings.return_value = replace(READINGS, inlet_fan_output=0)
+    await setup_integration(hass, mock_config_entry)
+
+    state = get_state(hass, FAN_ENTITY_ID)
+    assert state.state == STATE_ON
+    assert state.attributes[ATTR_PERCENTAGE] is None
+
+    mock_device.fetch_readings.return_value = replace(READINGS, inlet_fan_output=30)
+    await async_poll(hass, freezer)
+
+    assert get_state(hass, FAN_ENTITY_ID).attributes[ATTR_PERCENTAGE] == 30
+
+
 @pytest.mark.usefixtures("init_integration")
 async def test_set_percentage_zero_pauses_and_low_values_clamp(
     hass: HomeAssistant,

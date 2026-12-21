@@ -14,7 +14,7 @@ Both are a port of the Homebridge plugin `homebridge-nilan` 2.0.0-beta.4 (git `e
 behaviour on hardware is the reference. When a behaviour is unclear, compare with the plugin's
 `src/cts700Modbus.ts`, `src/compactPAccessory.ts` and `src/cts700TargetResolver.ts`. References in
 comments such as `Acc:145-149` use the line numbers of 2.0.0-beta.3 (git `3594a4a`). Version 0.1.0
-has not run on hardware.
+has run on one unit: all reads, and writes of the room temperature, fan speed and ventilation pause.
 
 Prefer focused changes that keep device behaviour, the request sequence, and device and entity
 identities stable over broad rewrites.
@@ -136,6 +136,8 @@ Assistant instance with this integration configured connects to and can write to
   persistent identities. Changing them orphans entities and breaks users' dashboards, automations
   and HomeKit Bridge accessories.
 - The fan reports the effective inlet fan output (4699), with the user target (4747) as fallback.
+  While ventilation is on and the output is 0, the speed is unknown (`None`), never 0: HomeKit
+  Bridge stores "on at 0 %" as 1 % and Apple Home could write that back.
   Never infer target ownership from it, because automatic controller functions alter it. A speed
   write writes the user target once and is never retried because of a different read-back. System
   working mode Auto does not distinguish schedule control from a temporary user override.

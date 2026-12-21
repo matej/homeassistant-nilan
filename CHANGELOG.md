@@ -6,8 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## 0.1.0 - Unreleased
 
-Initial release: port of homebridge-nilan 2.0 (2.0.0-beta.4) to Home Assistant. Tested with mocked
-Modbus I/O only; it has not run on hardware yet.
+Initial release: port of homebridge-nilan 2.0 (2.0.0-beta.4) to Home Assistant. Reading all
+values and changing the room temperature, the fan speed and the ventilation pause were tested on one
+Compact P; the other controls and Apple Home were tested with simulated responses only.
 
 ### Added
 
@@ -51,6 +52,8 @@ Compared with homebridge-nilan 2.0:
 - The unit is identified by its MAC address instead of its IP address.
 - Setting a fan speed while ventilation is paused resumes ventilation first, so the HomeKit Bridge
   can start the fan from Apple Home.
+- While the unit restarts the fan after a pause, the fan is on without a speed instead of at 0 %,
+  because the HomeKit Bridge would store that as 1 %.
 - Each function is a separate Home Assistant entity. Apple Home access goes through Home
   Assistant's HomeKit Bridge, which creates one accessory per entity.
 - In ventilation, hot-water and undefined operation modes the climate action is Idle, where the

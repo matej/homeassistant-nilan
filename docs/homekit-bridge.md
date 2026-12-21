@@ -4,11 +4,11 @@ The integration has no HomeKit code of its own. To control the Compact P from Ap
 the Homebridge plugin, expose its entities with Home Assistant's built-in
 [HomeKit Bridge](https://www.home-assistant.io/integrations/homekit/) integration.
 
-Version 0.1.0 has not run on hardware, and nothing on this page has been observed in the Home app
-yet. Statements are marked as follows:
+Nothing on this page has been observed in the Home app yet. Statements are marked as follows:
 
 - **Verified**: checked in the HomeKit Bridge source code of the Home Assistant releases this
-  integration supports (2026.11 and 2026.12).
+  integration supports (2026.11 and 2026.12), or by running the bridge's accessories of 2026.12
+  against this integration with a simulated controller.
 - **Expected**: follows from the source code or the documentation, but not confirmed.
 
 The entity IDs below are the defaults for a device named "Nilan Compact P". If you renamed the
@@ -48,16 +48,16 @@ Verified:
 - Auto in Apple Home is Heat/Cool (`heat_cool`) in Home Assistant: the bridge maps both
   `heat_cool` and `auto` to Auto.
 - The current humidity is shown, because the climate entity reports `current_humidity`.
-
-Expected:
-
 - Off, Heat and Cool map to the climate modes of the same name. Off pauses ventilation, so the Fan
   accessory turns off too. Heat, Cool and Auto resume ventilation and set the controller's forced
   operation mode.
+- The target temperature can be set from 5 to 50 °C.
+
+Expected:
+
 - The current state is Heat while the controller heats, Cool while it cools, and Off otherwise.
   In ventilation, hot-water and undefined operation modes the climate entity reports `idle`, which
   the plugin also showed as Off.
-- The target temperature can be set from 5 to 50 °C.
 
 ### Fan
 
@@ -66,13 +66,15 @@ Verified:
 - The speed changes in 1 % steps, because the fan entity has 100 speed steps.
 - When Active and a speed arrive in the same request from Apple Home, the bridge only sets the
   speed; it does not turn the fan on. The integration therefore resumes paused ventilation itself
-  whenever a speed above 0 is set, so starting the fan from Apple Home is expected to work in
-  either case.
+  whenever a speed above 0 is set, so the fan starts in either case.
+- The fan shows as inactive while ventilation is paused, whether it was paused from Apple Home,
+  Home Assistant or the control panel. The bridge keeps the last speed while the fan is off, and
+  while the unit restarts the fan after a pause, which can take several minutes.
 
 Expected:
 
-- The fan shows as inactive while ventilation is paused, whether it was paused from Apple Home,
-  Home Assistant or the control panel. The bridge keeps the last speed while the fan is off.
+- Turning the fan on in Apple Home may send the last speed along with it. That speed is then written
+  as the user target, which overrides the week program's fan speed until its next entry.
 
 What the integration does with the requests, as in the plugin: 0 % pauses ventilation, 1 % to 19 %
 become 20 %, and the speed shown is the controller's effective inlet fan output, which automatic
@@ -83,18 +85,15 @@ controller functions can move away from the speed you set.
 Verified (the bridge behaves this way since Home Assistant 2026.6):
 
 - The water heater is bridged as a Thermostat whose only target modes are Heat and Off, because
-  it supports turning on and off and has no operation modes.
+  it supports turning on and off. The bridge does not use its operation modes.
 - Off turns the water heater off, which pauses hot-water production. Heat turns it on.
 - The accessory shows Off only while the water heater's state is `off`. Otherwise it shows Heat,
   for both the current and the target state.
-
-Expected:
-
 - The target temperature can be set from 10 to 65 °C.
 
 ### Sensors
 
-Expected:
+Verified:
 
 - The four temperature sensors become Temperature Sensor accessories, and the humidity sensor a
   Humidity Sensor accessory.
@@ -111,7 +110,7 @@ select the entity. In include mode, a domain in which you select no entities is 
 completely; once you select entities in a domain, only those are bridged. For a bridge set up in
 YAML, list the entity under `include_entities`.
 
-Expected: of these entities, only the two reset buttons have a HomeKit counterpart. A button is
+Verified: of these entities, only the two reset buttons have a HomeKit counterpart. A button is
 bridged as a switch that presses the button when it is turned on, which makes it easy to reset a
 filter counter by accident. The filter and diagnostic sensors have no supported HomeKit sensor
 type.

@@ -16,10 +16,11 @@ behaviour.
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz)
 [![PyPI](https://img.shields.io/pypi/v/aionilan.svg)](https://pypi.org/project/aionilan/)
 
-> **Status: version 0.1.0, not yet tested on hardware.** This first release has only run against
-> simulated Modbus responses. The Homebridge plugin it is ported from runs on real units, but this
-> code has not talked to a real controller yet. If you try it, please report what works and what
-> does not in an [issue](https://github.com/matej/homeassistant-nilan/issues).
+> **Status: version 0.1.0, first tests on hardware.** On one Compact P, reading all values and
+> changing the room temperature, the fan speed and the ventilation pause work. The hot-water
+> controls, the Heat and Cool modes, the filter resets and Apple Home have only been tested against
+> simulated responses. If you try it, please report what works and what does not in an
+> [issue](https://github.com/matej/homeassistant-nilan/issues).
 
 ## Compatibility
 
@@ -244,9 +245,10 @@ Setting a speed writes the user target once; a different read-back value never c
 Turning the fan off uses the CTS 700 ventilation pause and keeps the configured user target. The
 controller accepts running targets from 20 % through 100 %; requests from 1 % through 19 % are
 raised to 20 %, while 0 % pauses ventilation. Setting a speed while ventilation is paused resumes
-ventilation first. If the controller does not report its inlet fan output, the fan shows the user
-target instead and the integration logs a warning once. The Fan speed setpoint sensor always shows
-the user target.
+ventilation first. After a pause the unit can take several minutes to start the fan again; until
+then the fan is on without a speed. If the controller does not report its inlet fan output, the fan
+shows the user target instead and the integration logs a warning once. The Fan speed setpoint
+sensor always shows the user target.
 
 ## Filters
 
@@ -300,7 +302,8 @@ unavailable until the next successful poll.
 
 ## Known limitations
 
-- Version 0.1.0 has not been tested on hardware yet.
+- Version 0.1.0 has been tested on one unit only, and not with every control; see the status note
+  at the top.
 - Only one Modbus client can be connected to the controller at a time.
 - The controller is not discovered; enter its address yourself.
 - Only the older, non-touchscreen CTS 700 is supported.
@@ -360,7 +363,7 @@ issue.
 
 The integration is based on the open Nilan Modbus protocol and only accesses user-level registers
 without needing any privileged access. The Homebridge plugin it is ported from was extensively
-tested on the author's own hardware, but this integration has not been tested on hardware yet, and
+tested on the author's own hardware, but this integration has only been tested briefly on it, and
 there are no guarantees that it will perform without issues in your environment. Please proceed at
 your own risk.
 

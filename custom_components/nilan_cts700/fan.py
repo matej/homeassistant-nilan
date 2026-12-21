@@ -52,17 +52,20 @@ class NilanFan(NilanEntity, FanEntity):
 
     @property
     @override
-    def percentage(self) -> int:
+    def percentage(self) -> int | None:
         """Return the effective fan speed (Acc:446-448).
 
         This is the inlet fan output, or the user target while the output is
-        unavailable, and 0 while ventilation is paused.
+        unavailable, and 0 while ventilation is paused. The speed is unknown while
+        ventilation is on but the fan stands still: the unit takes minutes to restart
+        it after a pause. HomeKit Bridge would store "on at 0 %" as 1 %, and Apple
+        Home could then restore that as the speed.
         """
         data = self.coordinator.data
         if data.settings.ventilation_paused:
             return 0
         if data.readings.inlet_fan_output is not None:
-            return data.readings.inlet_fan_output
+            return data.readings.inlet_fan_output or None
         return data.settings.fan_speed
 
     @override

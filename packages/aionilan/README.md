@@ -13,7 +13,7 @@ units with the older, non-touchscreen CTS 700 controller.
 It is a port of the protocol layer of the Homebridge plugin
 [homebridge-nilan](https://github.com/matej/homebridge-nilan) 2.0.0-beta.4, and it
 powers the [Nilan CTS 700 integration for Home Assistant](https://github.com/matej/homeassistant-nilan).
-Version 0.1.0 has not been run against a controller yet; please report what you find.
+Version 0.1.0 has been tested briefly on one unit; please report what you find.
 
 The newer CTS 700 touchscreen panel and the CTS 602 use different register maps and
 are not supported.
