@@ -4,9 +4,9 @@ All notable changes to `aionilan` are documented in this file. The format is bas
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.1.0] - Unreleased
+## [0.1.0b1] - 2026-12-21
 
-Initial release: an asyncio port of the protocol layer of the Homebridge plugin
+First beta: an asyncio port of the protocol layer of the Homebridge plugin
 homebridge-nilan 2.0.0-beta.4.
 
 ### Added

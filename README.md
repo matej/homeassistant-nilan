@@ -16,7 +16,7 @@ behaviour.
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz)
 [![PyPI](https://img.shields.io/pypi/v/aionilan.svg)](https://pypi.org/project/aionilan/)
 
-> **Status: version 0.1.0, first tests on hardware.** On one Compact P, reading all values and
+> **Status: beta 0.1.0b1, first tests on hardware.** On one Compact P, reading all values and
 > changing the room temperature, the fan speed and the ventilation pause work. The hot-water
 > controls, the Heat and Cool modes, the filter resets and Apple Home have only been tested against
 > simulated responses. If you try it, please report what works and what does not in an
@@ -121,13 +121,15 @@ the separate HACS integration can no longer be installed.
 5. When the installation is complete, the setup of the integration opens; see
    [Add the integration](#add-the-integration).
 
+While only beta versions exist, turn on the repository's **Pre-release** switch to get them.
+
 New versions appear under **Settings** > **Updates**. For a repository added from a link, the
 Marketplace checks GitHub for new versions every 48 hours, as long as GitHub is connected.
 
 ### Manual installation
 
-Copy the `custom_components/nilan_cts700` folder of the
-[latest release](https://github.com/matej/homeassistant-nilan/releases/latest) into the
+Copy the `custom_components/nilan_cts700` folder of the newest
+[release](https://github.com/matej/homeassistant-nilan/releases) into the
 `custom_components` folder of your Home Assistant configuration and restart Home Assistant. You
 then have to install updates the same way.
 <!-- ha-marketplace:exclude-end -->
@@ -302,7 +304,7 @@ unavailable until the next successful poll.
 
 ## Known limitations
 
-- Version 0.1.0 has been tested on one unit only, and not with every control; see the status note
+- Version 0.1.0b1 has been tested on one unit only, and not with every control; see the status note
   at the top.
 - Only one Modbus client can be connected to the controller at a time.
 - The controller is not discovered; enter its address yourself.

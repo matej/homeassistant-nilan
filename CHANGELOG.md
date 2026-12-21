@@ -4,9 +4,9 @@ All notable changes to the Nilan CTS 700 integration (`nilan_cts700`) are docume
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Changes to the
 `aionilan` library are listed in [packages/aionilan/CHANGELOG.md](packages/aionilan/CHANGELOG.md).
 
-## 0.1.0 - Unreleased
+## 0.1.0b1 - 2026-12-21
 
-Initial release: port of homebridge-nilan 2.0 (2.0.0-beta.4) to Home Assistant. Reading all
+First beta: port of homebridge-nilan 2.0 (2.0.0-beta.4) to Home Assistant. Reading all
 values and changing the room temperature, the fan speed and the ventilation pause were tested on one
 Compact P; the other controls and Apple Home were tested with simulated responses only.
 
@@ -42,7 +42,7 @@ Compact P; the other controls and Apple Home were tested with simulated response
 - Diagnostics download with the host and MAC address redacted.
 - English translations, entity icons and a brand icon.
 - Documentation for the HomeKit Bridge, the register map and migrating from homebridge-nilan.
-- Uses the new `aionilan` 0.1.0 library, a dependency-free asyncio Modbus TCP client for the
+- Uses the new `aionilan` 0.1.0b1 library, a dependency-free asyncio Modbus TCP client for the
   CTS 700.
 
 ### Changed

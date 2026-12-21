@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "aionilan"
-version = "0.1.0"
+version = "0.1.0b1"
 description = "Async client for Nilan CTS 700 controllers over Modbus TCP"
 readme = "README.md"
 requires-python = ">=3.13"

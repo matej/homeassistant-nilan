@@ -13,7 +13,7 @@ non-touchscreen CTS 700 controller:
 Both are a port of the Homebridge plugin `homebridge-nilan` 2.0.0-beta.4 (git `e305116`), whose
 behaviour on hardware is the reference. When a behaviour is unclear, compare with the plugin's
 `src/cts700Modbus.ts`, `src/compactPAccessory.ts` and `src/cts700TargetResolver.ts`. References in
-comments such as `Acc:145-149` use the line numbers of 2.0.0-beta.3 (git `3594a4a`). Version 0.1.0
+comments such as `Acc:145-149` use the line numbers of 2.0.0-beta.3 (git `3594a4a`). Version 0.1.0b1
 has run on one unit: all reads, and writes of the room temperature, fan speed and ventilation pause.
 
 Prefer focused changes that keep device behaviour, the request sequence, and device and entity
