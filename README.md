@@ -203,8 +203,8 @@ Changing the option reloads the integration.
   climate entity on only resumes ventilation and keeps the mode.
 - The climate action is Heating or Cooling when the controller heats or cools, Idle in ventilation,
   hot-water and undefined operation modes, and Off while ventilation is paused.
-- The water heater has no operation modes. Its state is Heat pump while hot-water production runs
-  and Off while it is paused.
+- The water heater has two operation modes: Heat pump while hot-water production runs and Off while
+  it is paused. Selecting one is the same as turning the water heater on or off.
 
 ## Week schedule
 

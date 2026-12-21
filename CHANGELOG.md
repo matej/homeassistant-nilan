@@ -21,7 +21,7 @@ Modbus I/O only; it has not run on hardware yet.
   cooling action.
 - Fan entity "Ventilation" with on and off (ventilation pause) and the speed in 1 % steps,
   reporting the effective inlet fan output with the user target as fallback.
-- Water heater entity "Hot water" with on (Heat pump) and off (hot-water pause) and a target of
+- Water heater entity "Hot water" with the modes Heat pump and Off (hot-water pause) and a target of
   10 to 65 °C in 1 °C steps.
 - Sensors for room, outdoor, panel and hot-water temperature, humidity and operation mode, and
   diagnostic sensors for the working mode, fan speed setpoint, inlet fan output, filter life,

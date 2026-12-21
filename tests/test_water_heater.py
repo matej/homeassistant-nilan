@@ -27,7 +27,7 @@ from homeassistant.const import (
     STATE_OFF,
     Platform,
 )
-from homeassistant.exceptions import ServiceNotSupported, ServiceValidationError
+from homeassistant.exceptions import ServiceValidationError
 
 from . import (
     SETTINGS,
@@ -60,7 +60,7 @@ async def _async_call(
 
 @pytest.mark.usefixtures("init_integration")
 async def test_capabilities(hass: HomeAssistant) -> None:
-    """Test the controller's hot water range and on/off only (Acc test:211)."""
+    """Test the controller's hot water range and modes (Acc test:211)."""
     state = get_state(hass, WATER_HEATER_ENTITY_ID)
 
     assert state.attributes[ATTR_MIN_TEMP] == 10
@@ -68,11 +68,12 @@ async def test_capabilities(hass: HomeAssistant) -> None:
     assert state.attributes[ATTR_TARGET_TEMP_STEP] == 1
     features = WaterHeaterEntityFeature(state.attributes[ATTR_SUPPORTED_FEATURES])
     assert features == (
-        WaterHeaterEntityFeature.TARGET_TEMPERATURE | WaterHeaterEntityFeature.ON_OFF
+        WaterHeaterEntityFeature.TARGET_TEMPERATURE
+        | WaterHeaterEntityFeature.OPERATION_MODE
+        | WaterHeaterEntityFeature.ON_OFF
     )
     # Cooling and automatic modes do not exist for hot water (Acc test:232).
-    assert WaterHeaterEntityFeature.OPERATION_MODE not in features
-    assert ATTR_OPERATION_LIST not in state.attributes
+    assert state.attributes[ATTR_OPERATION_LIST] == [STATE_HEAT_PUMP, STATE_OFF]
 
 
 @pytest.mark.usefixtures("init_integration")
@@ -83,6 +84,7 @@ async def test_state(hass: HomeAssistant) -> None:
     assert state.state == STATE_HEAT_PUMP
     assert state.attributes[ATTR_CURRENT_TEMPERATURE] == 51
     assert state.attributes[ATTR_TEMPERATURE] == 50
+    assert state.attributes[ATTR_OPERATION_MODE] == STATE_HEAT_PUMP
 
 
 @pytest.mark.parametrize(
@@ -171,14 +173,62 @@ async def test_set_temperature_rejected_by_controller_range(
 
 
 @pytest.mark.usefixtures("init_integration")
-async def test_operation_mode_is_not_supported(
+@pytest.mark.parametrize(
+    ("service", "extra"),
+    [
+        (SERVICE_SET_OPERATION_MODE, {}),
+        (SERVICE_SET_TEMPERATURE, {ATTR_TEMPERATURE: 55}),
+    ],
+)
+async def test_unknown_operation_mode_is_refused(
+    hass: HomeAssistant,
+    mock_device: MagicMock,
+    service: str,
+    extra: dict[str, Any],
+) -> None:
+    """Test other operation modes are refused without a write (Acc test:232)."""
+    with pytest.raises(ServiceValidationError):
+        await _async_call(hass, service, {ATTR_OPERATION_MODE: "eco", **extra})
+
+    mock_device.set_dhw_paused.assert_not_called()
+    mock_device.set_dhw_temperature_setpoint.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("pause", "mode", "paused"),
+    [
+        (PauseOption.DISABLED, STATE_OFF, True),
+        (PauseOption.DHW, STATE_HEAT_PUMP, False),
+    ],
+)
+async def test_set_operation_mode(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_device: MagicMock,
+    pause: PauseOption,
+    mode: str,
+    paused: bool,
+) -> None:
+    """Test the modes pause and resume hot water production only."""
+    mock_device.fetch_settings.return_value = replace(SETTINGS, pause=pause)
+    await setup_integration(hass, mock_config_entry)
+
+    await _async_call(hass, SERVICE_SET_OPERATION_MODE, {ATTR_OPERATION_MODE: mode})
+
+    mock_device.set_dhw_paused.assert_awaited_once_with(paused)
+    mock_device.set_ventilation_paused.assert_not_called()
+    assert get_state(hass, WATER_HEATER_ENTITY_ID).state == mode
+
+
+@pytest.mark.usefixtures("init_integration")
+async def test_set_temperature_with_operation_mode(
     hass: HomeAssistant,
     mock_device: MagicMock,
 ) -> None:
-    """Test operation modes are refused without a write (Acc test:232)."""
-    data = {ATTR_OPERATION_MODE: "eco"}
+    """Test a mode given with a temperature is applied too."""
+    data = {ATTR_TEMPERATURE: 55, ATTR_OPERATION_MODE: STATE_OFF}
 
-    with pytest.raises(ServiceNotSupported):
-        await _async_call(hass, SERVICE_SET_OPERATION_MODE, data)
+    await _async_call(hass, SERVICE_SET_TEMPERATURE, data)
 
-    mock_device.set_dhw_paused.assert_not_called()
+    mock_device.set_dhw_paused.assert_awaited_once_with(True)
+    mock_device.set_dhw_temperature_setpoint.assert_awaited_once_with(55.0)
